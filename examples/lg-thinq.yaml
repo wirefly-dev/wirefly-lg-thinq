@@ -1,0 +1,59 @@
+id: lg-thinq-example
+label: LG air conditioner
+nodes:
+- id: about
+  type: comment
+  x: 0
+  y: -90
+  config:
+    name: Drive the unit, follow its state
+    text: |-
+      Set THINQ_PAT (a personal access token from https://connect-pat.lgthinq.com) in an Env node or the
+      environment, and Country in the LG node. The second output is ready for a HomeKit thermostat
+      (apple-home pack), whose output goes back into the LG node.
+  wires: []
+- id: read
+  type: inject
+  x: 0
+  y: 0
+  config:
+    name: read the state
+    payload: 'null'
+  wires: [[ac]]
+- id: heat
+  type: inject
+  x: 0
+  y: 70
+  config:
+    name: heat to 21 °C
+    payload: '{"mode": "heat", "target": 21}'
+  wires: [[ac]]
+- id: off
+  type: inject
+  x: 0
+  y: 140
+  config:
+    name: turn off
+    payload: '"off"'
+  wires: [[ac]]
+- id: ac
+  type: lg-air-conditioner
+  x: 260
+  y: 70
+  config:
+    name: bedroom
+  wires: [[state], [homekit]]
+- id: state
+  type: debug
+  x: 520
+  y: 30
+  config:
+    name: state
+  wires: []
+- id: homekit
+  type: debug
+  x: 520
+  y: 110
+  config:
+    name: for HomeKit
+  wires: []

@@ -1,0 +1,19 @@
+# What Wirefly reads to install this pack: see "Make a pack" in Wirefly's documentation.
+[pack]
+name = "lg-thinq"
+title = "LG ThinQ"
+version = "0.1.0"
+description = "Drive an LG air conditioner through LG ThinQ, and expose it to HomeKit as a thermostat"
+license = "MIT"
+authors = ["X99"]
+homepage = "https://github.com/wirefly-dev/wirefly-lg-thinq"
+wirefly = ">=0.17"
+
+[nodes]
+files = ["lg_thinq_nodes.py"]
+
+[examples]
+flows = ["examples/lg-thinq.yaml"]
+
+[tests]
+flows = "examples/tests"

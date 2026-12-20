@@ -1,0 +1,570 @@
+id: ac
+label: Air conditioner
+nodes:
+- id: ac-report
+  type: link-out
+  x: 1380
+  y: -90
+  config:
+    name: to the summary
+    channel: lg-thinq-tests-results
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: 'null'
+  id: ac-read-in
+  type: inject
+  wires:
+  - - ac-read-lg
+  x: 0
+  y: 0
+- config:
+    base_url: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-read
+    name: LG
+    poll: 0
+    token: good-token
+  id: ac-read-lg
+  type: lg-air-conditioner
+  wires:
+  - - ac-read-check
+  - - ac-read-check
+  x: 230
+  y: 0
+- config:
+    method: GET
+    url: /fake-read/devices
+  id: ac-read-ep0
+  type: http-in
+  wires:
+  - - ac-read-answer
+  x: 230
+  y: 120
+- config:
+    method: GET
+    url: /fake-read/devices/ac-1/status
+  id: ac-read-ep1
+  type: http-in
+  wires:
+  - - ac-read-answer
+  x: 230
+  y: 180
+- config:
+    method: POST
+    url: /fake-read/devices/ac-1/control
+  id: ac-read-ep2
+  type: http-in
+  wires:
+  - - ac-read-answer
+  x: 230
+  y: 240
+- config:
+    code: "def on_message(msg, send):\n    st = context.get(\"st\") or {\n        \"operation\": {\"airConOperationMode\"\
+      : \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\": \"HEAT\"},\n        \"temperature\": {\"\
+      targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\": \"C\"},\n        \"airFlow\": {\"windStrength\"\
+      : \"AUTO\", \"windStep\": 3},\n    }\n    req = msg[\"req\"]\n    if req[\"headers\"].get(\"authorization\"\
+      ) != \"Bearer good-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"error\": {\"\
+      code\": \"1218\", \"message\": \"Invalid token\"}}\n        return msg\n    if req[\"path\"].endswith(\"/control\"\
+      ):\n        for part, values in msg[\"payload\"].items():\n            values = dict(values)\n           \
+      \ for key in (\"heatTargetTemperature\", \"coolTargetTemperature\", \"autoTargetTemperature\"):\n        \
+      \        if key in values:\n                    values[\"targetTemperature\"] = values.pop(key)\n        \
+      \    st[part] = {**st.get(part, {}), **values}\n        context.set(\"st\", st)\n        answer = {}\n   \
+      \ elif req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\"\
+      : \"ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
+      payload\"] = {\"messageId\": \"test\", \"response\": answer}\n    return msg\n"
+    name: answer
+  id: ac-read-answer
+  type: function
+  wires:
+  - - ac-read-resp
+  x: 460
+  y: 180
+- config: {}
+  id: ac-read-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 180
+- id: ac-read-check
+  type: function
+  x: 920
+  y: 0
+  config:
+    name: 'check: An inject reads the state'
+    code:
+      $file: ac/ac-read-check.py
+  wires:
+  - - ac-read-light
+    - ac-report
+- id: ac-read-light
+  type: ui-light
+  x: 1150
+  y: 0
+  config:
+    name: An inject reads the state
+    group: Tests
+    label: Air conditioner · An inject reads the state
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '{"mode": "cool", "target": 22.5}'
+  id: ac-homekit-in
+  type: inject
+  wires:
+  - - ac-homekit-lg
+  x: 0
+  y: 160
+- config:
+    base_url: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-order
+    name: LG
+    poll: 0
+    token: good-token
+  id: ac-homekit-lg
+  type: lg-air-conditioner
+  wires:
+  - - ac-homekit-check
+  - - ac-homekit-check
+  x: 230
+  y: 160
+- config:
+    method: GET
+    url: /fake-order/devices
+  id: ac-homekit-ep0
+  type: http-in
+  wires:
+  - - ac-homekit-answer
+  x: 230
+  y: 280
+- config:
+    method: GET
+    url: /fake-order/devices/ac-1/status
+  id: ac-homekit-ep1
+  type: http-in
+  wires:
+  - - ac-homekit-answer
+  x: 230
+  y: 340
+- config:
+    method: POST
+    url: /fake-order/devices/ac-1/control
+  id: ac-homekit-ep2
+  type: http-in
+  wires:
+  - - ac-homekit-answer
+  x: 230
+  y: 400
+- config:
+    code: "def on_message(msg, send):\n    st = context.get(\"st\") or {\n        \"operation\": {\"airConOperationMode\"\
+      : \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\": \"HEAT\"},\n        \"temperature\": {\"\
+      targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\": \"C\"},\n        \"airFlow\": {\"windStrength\"\
+      : \"AUTO\", \"windStep\": 3},\n    }\n    req = msg[\"req\"]\n    if req[\"headers\"].get(\"authorization\"\
+      ) != \"Bearer good-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"error\": {\"\
+      code\": \"1218\", \"message\": \"Invalid token\"}}\n        return msg\n    if req[\"path\"].endswith(\"/control\"\
+      ):\n        for part, values in msg[\"payload\"].items():\n            values = dict(values)\n           \
+      \ for key in (\"heatTargetTemperature\", \"coolTargetTemperature\", \"autoTargetTemperature\"):\n        \
+      \        if key in values:\n                    values[\"targetTemperature\"] = values.pop(key)\n        \
+      \    st[part] = {**st.get(part, {}), **values}\n        context.set(\"st\", st)\n        answer = {}\n   \
+      \ elif req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\"\
+      : \"ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
+      payload\"] = {\"messageId\": \"test\", \"response\": answer}\n    return msg\n"
+    name: answer
+  id: ac-homekit-answer
+  type: function
+  wires:
+  - - ac-homekit-resp
+  x: 460
+  y: 340
+- config: {}
+  id: ac-homekit-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 340
+- id: ac-homekit-check
+  type: function
+  x: 920
+  y: 160
+  config:
+    name: 'check: A HomeKit order changes the unit'
+    code:
+      $file: ac/ac-homekit-check.py
+  wires:
+  - - ac-homekit-light
+    - ac-report
+- id: ac-homekit-light
+  type: ui-light
+  x: 1150
+  y: 160
+  config:
+    name: A HomeKit order changes the unit
+    group: Tests
+    label: Air conditioner · A HomeKit order changes the unit
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '"off"'
+  id: ac-off-in
+  type: inject
+  wires:
+  - - ac-off-lg
+  x: 0
+  y: 320
+- config:
+    base_url: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-off
+    name: LG
+    poll: 0
+    token: good-token
+  id: ac-off-lg
+  type: lg-air-conditioner
+  wires:
+  - - ac-off-check
+  - - ac-off-check
+  x: 230
+  y: 320
+- config:
+    method: GET
+    url: /fake-off/devices
+  id: ac-off-ep0
+  type: http-in
+  wires:
+  - - ac-off-answer
+  x: 230
+  y: 440
+- config:
+    method: GET
+    url: /fake-off/devices/ac-1/status
+  id: ac-off-ep1
+  type: http-in
+  wires:
+  - - ac-off-answer
+  x: 230
+  y: 500
+- config:
+    method: POST
+    url: /fake-off/devices/ac-1/control
+  id: ac-off-ep2
+  type: http-in
+  wires:
+  - - ac-off-answer
+  x: 230
+  y: 560
+- config:
+    code: "def on_message(msg, send):\n    st = context.get(\"st\") or {\n        \"operation\": {\"airConOperationMode\"\
+      : \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\": \"HEAT\"},\n        \"temperature\": {\"\
+      targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\": \"C\"},\n        \"airFlow\": {\"windStrength\"\
+      : \"AUTO\", \"windStep\": 3},\n    }\n    req = msg[\"req\"]\n    if req[\"headers\"].get(\"authorization\"\
+      ) != \"Bearer good-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"error\": {\"\
+      code\": \"1218\", \"message\": \"Invalid token\"}}\n        return msg\n    if req[\"path\"].endswith(\"/control\"\
+      ):\n        for part, values in msg[\"payload\"].items():\n            values = dict(values)\n           \
+      \ for key in (\"heatTargetTemperature\", \"coolTargetTemperature\", \"autoTargetTemperature\"):\n        \
+      \        if key in values:\n                    values[\"targetTemperature\"] = values.pop(key)\n        \
+      \    st[part] = {**st.get(part, {}), **values}\n        context.set(\"st\", st)\n        answer = {}\n   \
+      \ elif req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\"\
+      : \"ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
+      payload\"] = {\"messageId\": \"test\", \"response\": answer}\n    return msg\n"
+    name: answer
+  id: ac-off-answer
+  type: function
+  wires:
+  - - ac-off-resp
+  x: 460
+  y: 500
+- config: {}
+  id: ac-off-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 500
+- id: ac-off-check
+  type: function
+  x: 920
+  y: 320
+  config:
+    name: 'check: Off, then HomeKit sees off'
+    code:
+      $file: ac/ac-off-check.py
+  wires:
+  - - ac-off-light
+    - ac-report
+- id: ac-off-light
+  type: ui-light
+  x: 1150
+  y: 320
+  config:
+    name: Off, then HomeKit sees off
+    group: Tests
+    label: Air conditioner · Off, then HomeKit sees off
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '{"mode": "heat", "target": 40}'
+  id: ac-bad-order-in
+  type: inject
+  wires:
+  - - ac-bad-order-lg
+  x: 0
+  y: 480
+- config:
+    base_url: http://127.0.0.1:9
+    name: LG
+    poll: 0
+    token: good-token
+  id: ac-bad-order-lg
+  type: lg-air-conditioner
+  wires:
+  - []
+  - []
+  x: 230
+  y: 480
+- config:
+    nodes:
+    - ac-bad-order-lg
+    scope: selected nodes
+  id: ac-bad-order-catch
+  type: catch
+  wires:
+  - - ac-bad-order-check
+  x: 460
+  y: 540
+- id: ac-bad-order-check
+  type: function
+  x: 920
+  y: 480
+  config:
+    name: 'check: A target out of range is an error'
+    code:
+      $file: ac/ac-bad-order-check.py
+  wires:
+  - - ac-bad-order-light
+    - ac-report
+- id: ac-bad-order-light
+  type: ui-light
+  x: 1150
+  y: 480
+  config:
+    name: A target out of range is an error
+    group: Tests
+    label: Air conditioner · A target out of range is an error
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: 'null'
+  id: ac-bad-token-in
+  type: inject
+  wires:
+  - - ac-bad-token-lg
+  x: 0
+  y: 640
+- config:
+    base_url: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-bad-token
+    name: LG
+    poll: 0
+    token: wrong
+  id: ac-bad-token-lg
+  type: lg-air-conditioner
+  wires:
+  - []
+  - []
+  x: 230
+  y: 640
+- config:
+    nodes:
+    - ac-bad-token-lg
+    scope: selected nodes
+  id: ac-bad-token-catch
+  type: catch
+  wires:
+  - - ac-bad-token-check
+  x: 460
+  y: 700
+- config:
+    method: GET
+    url: /fake-bad-token/devices
+  id: ac-bad-token-ep0
+  type: http-in
+  wires:
+  - - ac-bad-token-answer
+  x: 230
+  y: 760
+- config:
+    method: GET
+    url: /fake-bad-token/devices/ac-1/status
+  id: ac-bad-token-ep1
+  type: http-in
+  wires:
+  - - ac-bad-token-answer
+  x: 230
+  y: 820
+- config:
+    method: POST
+    url: /fake-bad-token/devices/ac-1/control
+  id: ac-bad-token-ep2
+  type: http-in
+  wires:
+  - - ac-bad-token-answer
+  x: 230
+  y: 880
+- config:
+    code: "def on_message(msg, send):\n    st = context.get(\"st\") or {\n        \"operation\": {\"airConOperationMode\"\
+      : \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\": \"HEAT\"},\n        \"temperature\": {\"\
+      targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\": \"C\"},\n        \"airFlow\": {\"windStrength\"\
+      : \"AUTO\", \"windStep\": 3},\n    }\n    req = msg[\"req\"]\n    if req[\"headers\"].get(\"authorization\"\
+      ) != \"Bearer good-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"error\": {\"\
+      code\": \"1218\", \"message\": \"Invalid token\"}}\n        return msg\n    if req[\"path\"].endswith(\"/control\"\
+      ):\n        for part, values in msg[\"payload\"].items():\n            values = dict(values)\n           \
+      \ for key in (\"heatTargetTemperature\", \"coolTargetTemperature\", \"autoTargetTemperature\"):\n        \
+      \        if key in values:\n                    values[\"targetTemperature\"] = values.pop(key)\n        \
+      \    st[part] = {**st.get(part, {}), **values}\n        context.set(\"st\", st)\n        answer = {}\n   \
+      \ elif req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\"\
+      : \"ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
+      payload\"] = {\"messageId\": \"test\", \"response\": answer}\n    return msg\n"
+    name: answer
+  id: ac-bad-token-answer
+  type: function
+  wires:
+  - - ac-bad-token-resp
+  x: 460
+  y: 820
+- config: {}
+  id: ac-bad-token-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 820
+- id: ac-bad-token-check
+  type: function
+  x: 920
+  y: 640
+  config:
+    name: 'check: A refused token is an error'
+    code:
+      $file: ac/ac-bad-token-check.py
+  wires:
+  - - ac-bad-token-light
+    - ac-report
+- id: ac-bad-token-light
+  type: ui-light
+  x: 1150
+  y: 640
+  config:
+    name: A refused token is an error
+    group: Tests
+    label: Air conditioner · A refused token is an error
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: 'null'
+  id: ac-no-device-in
+  type: inject
+  wires:
+  - - ac-no-device-lg
+  x: 0
+  y: 800
+- config:
+    base_url: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-no-device
+    device: Kitchen
+    name: LG
+    poll: 0
+    token: good-token
+  id: ac-no-device-lg
+  type: lg-air-conditioner
+  wires:
+  - []
+  - []
+  x: 230
+  y: 800
+- config:
+    nodes:
+    - ac-no-device-lg
+    scope: selected nodes
+  id: ac-no-device-catch
+  type: catch
+  wires:
+  - - ac-no-device-check
+  x: 460
+  y: 860
+- config:
+    method: GET
+    url: /fake-no-device/devices
+  id: ac-no-device-ep0
+  type: http-in
+  wires:
+  - - ac-no-device-answer
+  x: 230
+  y: 920
+- config:
+    method: GET
+    url: /fake-no-device/devices/ac-1/status
+  id: ac-no-device-ep1
+  type: http-in
+  wires:
+  - - ac-no-device-answer
+  x: 230
+  y: 980
+- config:
+    method: POST
+    url: /fake-no-device/devices/ac-1/control
+  id: ac-no-device-ep2
+  type: http-in
+  wires:
+  - - ac-no-device-answer
+  x: 230
+  y: 1040
+- config:
+    code: "def on_message(msg, send):\n    st = context.get(\"st\") or {\n        \"operation\": {\"airConOperationMode\"\
+      : \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\": \"HEAT\"},\n        \"temperature\": {\"\
+      targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\": \"C\"},\n        \"airFlow\": {\"windStrength\"\
+      : \"AUTO\", \"windStep\": 3},\n    }\n    req = msg[\"req\"]\n    if req[\"headers\"].get(\"authorization\"\
+      ) != \"Bearer good-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"error\": {\"\
+      code\": \"1218\", \"message\": \"Invalid token\"}}\n        return msg\n    if req[\"path\"].endswith(\"/control\"\
+      ):\n        for part, values in msg[\"payload\"].items():\n            values = dict(values)\n           \
+      \ for key in (\"heatTargetTemperature\", \"coolTargetTemperature\", \"autoTargetTemperature\"):\n        \
+      \        if key in values:\n                    values[\"targetTemperature\"] = values.pop(key)\n        \
+      \    st[part] = {**st.get(part, {}), **values}\n        context.set(\"st\", st)\n        answer = {}\n   \
+      \ elif req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\"\
+      : \"ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
+      payload\"] = {\"messageId\": \"test\", \"response\": answer}\n    return msg\n"
+    name: answer
+  id: ac-no-device-answer
+  type: function
+  wires:
+  - - ac-no-device-resp
+  x: 460
+  y: 980
+- config: {}
+  id: ac-no-device-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 980
+- id: ac-no-device-check
+  type: function
+  x: 920
+  y: 800
+  config:
+    name: 'check: An unknown device is an error'
+    code:
+      $file: ac/ac-no-device-check.py
+  wires:
+  - - ac-no-device-light
+    - ac-report
+- id: ac-no-device-light
+  type: ui-light
+  x: 1150
+  y: 800
+  config:
+    name: An unknown device is an error
+    group: Tests
+    label: Air conditioner · An unknown device is an error
+    property: ok
+  wires: []
