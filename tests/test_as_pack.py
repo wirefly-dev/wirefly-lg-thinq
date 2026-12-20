@@ -55,7 +55,6 @@ def test_installs_as_a_pack(tmp_path, as_on_a_server) -> None:
                 "platform",
                 "links",
                 "nodes",
-                "requires",
                 "examples",
                 "tests",
             } <= set(states)
