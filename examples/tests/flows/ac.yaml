@@ -59,18 +59,18 @@ nodes:
   x: 230
   y: 240
 - config:
-    code: "def on_message(msg, send):\n    st = context.get(\"st\") or {\n        \"operation\": {\"airConOperationMode\"\
-      : \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\": \"HEAT\"},\n        \"temperature\": {\"\
-      targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\": \"C\"},\n        \"airFlow\": {\"windStrength\"\
-      : \"AUTO\", \"windStep\": 3},\n    }\n    req = msg[\"req\"]\n    if req[\"headers\"].get(\"authorization\"\
-      ) != \"Bearer good-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"error\": {\"\
-      code\": \"1218\", \"message\": \"Invalid token\"}}\n        return msg\n    if req[\"path\"].endswith(\"/control\"\
-      ):\n        for part, values in msg[\"payload\"].items():\n            values = dict(values)\n           \
-      \ for key in (\"heatTargetTemperature\", \"coolTargetTemperature\", \"autoTargetTemperature\"):\n        \
-      \        if key in values:\n                    values[\"targetTemperature\"] = values.pop(key)\n        \
-      \    st[part] = {**st.get(part, {}), **values}\n        context.set(\"st\", st)\n        answer = {}\n   \
-      \ elif req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\"\
-      : \"ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
+    code: "def on_message(msg, send):\n    st = globals().setdefault(\"ST\", {  # not the context, which a restart\
+      \ keeps\n        \"operation\": {\"airConOperationMode\": \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\"\
+      : \"HEAT\"},\n        \"temperature\": {\"targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\"\
+      : \"C\"},\n        \"airFlow\": {\"windStrength\": \"AUTO\", \"windStep\": 3},\n    })\n    req = msg[\"req\"\
+      ]\n    if req[\"headers\"].get(\"authorization\") != \"Bearer good-token\":\n        msg[\"statusCode\"] =\
+      \ 401\n        msg[\"payload\"] = {\"error\": {\"code\": \"1218\", \"message\": \"Invalid token\"}}\n    \
+      \    return msg\n    if req[\"path\"].endswith(\"/control\"):\n        for part, values in msg[\"payload\"\
+      ].items():\n            values = dict(values)\n            for key in (\"heatTargetTemperature\", \"coolTargetTemperature\"\
+      , \"autoTargetTemperature\"):\n                if key in values:\n                    values[\"targetTemperature\"\
+      ] = values.pop(key)\n            st[part] = {**st.get(part, {}), **values}\n        answer = {}\n    elif\
+      \ req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\": \"\
+      ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
       payload\"] = {\"messageId\": \"test\", \"response\": answer}\n    return msg\n"
     name: answer
   id: ac-read-answer
@@ -156,18 +156,18 @@ nodes:
   x: 230
   y: 400
 - config:
-    code: "def on_message(msg, send):\n    st = context.get(\"st\") or {\n        \"operation\": {\"airConOperationMode\"\
-      : \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\": \"HEAT\"},\n        \"temperature\": {\"\
-      targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\": \"C\"},\n        \"airFlow\": {\"windStrength\"\
-      : \"AUTO\", \"windStep\": 3},\n    }\n    req = msg[\"req\"]\n    if req[\"headers\"].get(\"authorization\"\
-      ) != \"Bearer good-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"error\": {\"\
-      code\": \"1218\", \"message\": \"Invalid token\"}}\n        return msg\n    if req[\"path\"].endswith(\"/control\"\
-      ):\n        for part, values in msg[\"payload\"].items():\n            values = dict(values)\n           \
-      \ for key in (\"heatTargetTemperature\", \"coolTargetTemperature\", \"autoTargetTemperature\"):\n        \
-      \        if key in values:\n                    values[\"targetTemperature\"] = values.pop(key)\n        \
-      \    st[part] = {**st.get(part, {}), **values}\n        context.set(\"st\", st)\n        answer = {}\n   \
-      \ elif req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\"\
-      : \"ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
+    code: "def on_message(msg, send):\n    st = globals().setdefault(\"ST\", {  # not the context, which a restart\
+      \ keeps\n        \"operation\": {\"airConOperationMode\": \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\"\
+      : \"HEAT\"},\n        \"temperature\": {\"targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\"\
+      : \"C\"},\n        \"airFlow\": {\"windStrength\": \"AUTO\", \"windStep\": 3},\n    })\n    req = msg[\"req\"\
+      ]\n    if req[\"headers\"].get(\"authorization\") != \"Bearer good-token\":\n        msg[\"statusCode\"] =\
+      \ 401\n        msg[\"payload\"] = {\"error\": {\"code\": \"1218\", \"message\": \"Invalid token\"}}\n    \
+      \    return msg\n    if req[\"path\"].endswith(\"/control\"):\n        for part, values in msg[\"payload\"\
+      ].items():\n            values = dict(values)\n            for key in (\"heatTargetTemperature\", \"coolTargetTemperature\"\
+      , \"autoTargetTemperature\"):\n                if key in values:\n                    values[\"targetTemperature\"\
+      ] = values.pop(key)\n            st[part] = {**st.get(part, {}), **values}\n        answer = {}\n    elif\
+      \ req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\": \"\
+      ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
       payload\"] = {\"messageId\": \"test\", \"response\": answer}\n    return msg\n"
     name: answer
   id: ac-homekit-answer
@@ -253,18 +253,18 @@ nodes:
   x: 230
   y: 560
 - config:
-    code: "def on_message(msg, send):\n    st = context.get(\"st\") or {\n        \"operation\": {\"airConOperationMode\"\
-      : \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\": \"HEAT\"},\n        \"temperature\": {\"\
-      targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\": \"C\"},\n        \"airFlow\": {\"windStrength\"\
-      : \"AUTO\", \"windStep\": 3},\n    }\n    req = msg[\"req\"]\n    if req[\"headers\"].get(\"authorization\"\
-      ) != \"Bearer good-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"error\": {\"\
-      code\": \"1218\", \"message\": \"Invalid token\"}}\n        return msg\n    if req[\"path\"].endswith(\"/control\"\
-      ):\n        for part, values in msg[\"payload\"].items():\n            values = dict(values)\n           \
-      \ for key in (\"heatTargetTemperature\", \"coolTargetTemperature\", \"autoTargetTemperature\"):\n        \
-      \        if key in values:\n                    values[\"targetTemperature\"] = values.pop(key)\n        \
-      \    st[part] = {**st.get(part, {}), **values}\n        context.set(\"st\", st)\n        answer = {}\n   \
-      \ elif req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\"\
-      : \"ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
+    code: "def on_message(msg, send):\n    st = globals().setdefault(\"ST\", {  # not the context, which a restart\
+      \ keeps\n        \"operation\": {\"airConOperationMode\": \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\"\
+      : \"HEAT\"},\n        \"temperature\": {\"targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\"\
+      : \"C\"},\n        \"airFlow\": {\"windStrength\": \"AUTO\", \"windStep\": 3},\n    })\n    req = msg[\"req\"\
+      ]\n    if req[\"headers\"].get(\"authorization\") != \"Bearer good-token\":\n        msg[\"statusCode\"] =\
+      \ 401\n        msg[\"payload\"] = {\"error\": {\"code\": \"1218\", \"message\": \"Invalid token\"}}\n    \
+      \    return msg\n    if req[\"path\"].endswith(\"/control\"):\n        for part, values in msg[\"payload\"\
+      ].items():\n            values = dict(values)\n            for key in (\"heatTargetTemperature\", \"coolTargetTemperature\"\
+      , \"autoTargetTemperature\"):\n                if key in values:\n                    values[\"targetTemperature\"\
+      ] = values.pop(key)\n            st[part] = {**st.get(part, {}), **values}\n        answer = {}\n    elif\
+      \ req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\": \"\
+      ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
       payload\"] = {\"messageId\": \"test\", \"response\": answer}\n    return msg\n"
     name: answer
   id: ac-off-answer
@@ -413,18 +413,18 @@ nodes:
   x: 230
   y: 880
 - config:
-    code: "def on_message(msg, send):\n    st = context.get(\"st\") or {\n        \"operation\": {\"airConOperationMode\"\
-      : \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\": \"HEAT\"},\n        \"temperature\": {\"\
-      targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\": \"C\"},\n        \"airFlow\": {\"windStrength\"\
-      : \"AUTO\", \"windStep\": 3},\n    }\n    req = msg[\"req\"]\n    if req[\"headers\"].get(\"authorization\"\
-      ) != \"Bearer good-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"error\": {\"\
-      code\": \"1218\", \"message\": \"Invalid token\"}}\n        return msg\n    if req[\"path\"].endswith(\"/control\"\
-      ):\n        for part, values in msg[\"payload\"].items():\n            values = dict(values)\n           \
-      \ for key in (\"heatTargetTemperature\", \"coolTargetTemperature\", \"autoTargetTemperature\"):\n        \
-      \        if key in values:\n                    values[\"targetTemperature\"] = values.pop(key)\n        \
-      \    st[part] = {**st.get(part, {}), **values}\n        context.set(\"st\", st)\n        answer = {}\n   \
-      \ elif req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\"\
-      : \"ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
+    code: "def on_message(msg, send):\n    st = globals().setdefault(\"ST\", {  # not the context, which a restart\
+      \ keeps\n        \"operation\": {\"airConOperationMode\": \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\"\
+      : \"HEAT\"},\n        \"temperature\": {\"targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\"\
+      : \"C\"},\n        \"airFlow\": {\"windStrength\": \"AUTO\", \"windStep\": 3},\n    })\n    req = msg[\"req\"\
+      ]\n    if req[\"headers\"].get(\"authorization\") != \"Bearer good-token\":\n        msg[\"statusCode\"] =\
+      \ 401\n        msg[\"payload\"] = {\"error\": {\"code\": \"1218\", \"message\": \"Invalid token\"}}\n    \
+      \    return msg\n    if req[\"path\"].endswith(\"/control\"):\n        for part, values in msg[\"payload\"\
+      ].items():\n            values = dict(values)\n            for key in (\"heatTargetTemperature\", \"coolTargetTemperature\"\
+      , \"autoTargetTemperature\"):\n                if key in values:\n                    values[\"targetTemperature\"\
+      ] = values.pop(key)\n            st[part] = {**st.get(part, {}), **values}\n        answer = {}\n    elif\
+      \ req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\": \"\
+      ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
       payload\"] = {\"messageId\": \"test\", \"response\": answer}\n    return msg\n"
     name: answer
   id: ac-bad-token-answer
@@ -521,18 +521,18 @@ nodes:
   x: 230
   y: 1040
 - config:
-    code: "def on_message(msg, send):\n    st = context.get(\"st\") or {\n        \"operation\": {\"airConOperationMode\"\
-      : \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\": \"HEAT\"},\n        \"temperature\": {\"\
-      targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\": \"C\"},\n        \"airFlow\": {\"windStrength\"\
-      : \"AUTO\", \"windStep\": 3},\n    }\n    req = msg[\"req\"]\n    if req[\"headers\"].get(\"authorization\"\
-      ) != \"Bearer good-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"error\": {\"\
-      code\": \"1218\", \"message\": \"Invalid token\"}}\n        return msg\n    if req[\"path\"].endswith(\"/control\"\
-      ):\n        for part, values in msg[\"payload\"].items():\n            values = dict(values)\n           \
-      \ for key in (\"heatTargetTemperature\", \"coolTargetTemperature\", \"autoTargetTemperature\"):\n        \
-      \        if key in values:\n                    values[\"targetTemperature\"] = values.pop(key)\n        \
-      \    st[part] = {**st.get(part, {}), **values}\n        context.set(\"st\", st)\n        answer = {}\n   \
-      \ elif req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\"\
-      : \"ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
+    code: "def on_message(msg, send):\n    st = globals().setdefault(\"ST\", {  # not the context, which a restart\
+      \ keeps\n        \"operation\": {\"airConOperationMode\": \"POWER_ON\"},\n        \"airConJobMode\": {\"currentJobMode\"\
+      : \"HEAT\"},\n        \"temperature\": {\"targetTemperature\": 21, \"currentTemperature\": 19.5, \"unit\"\
+      : \"C\"},\n        \"airFlow\": {\"windStrength\": \"AUTO\", \"windStep\": 3},\n    })\n    req = msg[\"req\"\
+      ]\n    if req[\"headers\"].get(\"authorization\") != \"Bearer good-token\":\n        msg[\"statusCode\"] =\
+      \ 401\n        msg[\"payload\"] = {\"error\": {\"code\": \"1218\", \"message\": \"Invalid token\"}}\n    \
+      \    return msg\n    if req[\"path\"].endswith(\"/control\"):\n        for part, values in msg[\"payload\"\
+      ].items():\n            values = dict(values)\n            for key in (\"heatTargetTemperature\", \"coolTargetTemperature\"\
+      , \"autoTargetTemperature\"):\n                if key in values:\n                    values[\"targetTemperature\"\
+      ] = values.pop(key)\n            st[part] = {**st.get(part, {}), **values}\n        answer = {}\n    elif\
+      \ req[\"path\"].endswith(\"/status\"):\n        answer = st\n    else:\n        answer = [{\"deviceId\": \"\
+      ac-1\", \"deviceInfo\": {\"deviceType\": \"DEVICE_AIR_CONDITIONER\", \"alias\": \"Bedroom\"}}]\n    msg[\"\
       payload\"] = {\"messageId\": \"test\", \"response\": answer}\n    return msg\n"
     name: answer
   id: ac-no-device-answer

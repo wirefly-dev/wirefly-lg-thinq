@@ -60,12 +60,12 @@ def fn(id_: str, code: str, to: list[str], x: int, dy: int = 0) -> dict:
 
 # the fake ThinQ server: three routes into a Function that keeps the unit's status, an HTTP response
 FAKE_ANSWER = """\
-st = context.get("st") or {
+st = globals().setdefault("ST", {  # not the context, which a restart keeps
     "operation": {"airConOperationMode": "POWER_ON"},
     "airConJobMode": {"currentJobMode": "HEAT"},
     "temperature": {"targetTemperature": 21, "currentTemperature": 19.5, "unit": "C"},
     "airFlow": {"windStrength": "AUTO", "windStep": 3},
-}
+})
 req = msg["req"]
 if req["headers"].get("authorization") != "Bearer good-token":
     msg["statusCode"] = 401
@@ -78,7 +78,6 @@ if req["path"].endswith("/control"):
             if key in values:
                 values["targetTemperature"] = values.pop(key)
         st[part] = {**st.get(part, {}), **values}
-    context.set("st", st)
     answer = {}
 elif req["path"].endswith("/status"):
     answer = st
