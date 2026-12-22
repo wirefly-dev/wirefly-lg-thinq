@@ -1,7 +1,7 @@
-id: summary
+id: lg-thinq-summary
 label: Summary
 nodes:
-- id: summary-in
+- id: lg-thinq-summary-in
   type: link-in
   x: 0
   y: 0
@@ -9,19 +9,19 @@ nodes:
     name: results
     channel: lg-thinq-tests-results
   wires:
-  - - summary-count
-- id: summary-count
+  - - lg-thinq-summary-count
+- id: lg-thinq-summary-count
   type: function
   x: 230
   y: 0
   config:
     name: count the results
     code:
-      $file: summary/summary-count.py
+      $file: lg-thinq-summary/lg-thinq-summary-count.py
   wires:
-  - - summary-light
-    - summary-text
-- id: summary-light
+  - - lg-thinq-summary-light
+    - lg-thinq-summary-text
+- id: lg-thinq-summary-light
   type: ui-light
   x: 460
   y: 0
@@ -31,7 +31,7 @@ nodes:
     label: All tests
     property: ok
   wires: []
-- id: summary-text
+- id: lg-thinq-summary-text
   type: ui-text
   x: 460
   y: 90
